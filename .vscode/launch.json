@@ -1,0 +1,12 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run JavaFX on Antigravity",
+            "request": "launch",
+            "mainClass": "javafxdemo.Javafxdemo",
+            "vmArgs": "--module-path \"C:\\Users\\Omar_Ahmed\\Downloads\\Compressed\\javafx-27_windows-x64_bin-sdk\\javafx-sdk-27.0.1.1\\lib\" --add-modules javafx.controls,javafx.fxml --enable-native-access=javafx.graphics"
+        }
+    ]
+}
