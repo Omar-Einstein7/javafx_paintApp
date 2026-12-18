@@ -1,5 +1,6 @@
-# NetBeans / Java build outputs
+# NetBeans / Java / Maven build outputs
 build/
+target/
 dist/
 nbproject/private/
 *.class
