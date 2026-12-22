@@ -2,7 +2,6 @@ package javafxdemo.model;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
-import javafxdemo.enums.ResizeCorner;
 import javafxdemo.enums.ShapeType;
 import javafxdemo.exceptions.InvalidShapeException;
 
@@ -69,22 +68,6 @@ public class TriangleShape extends Shape {
         }
         this.width = newW;
         this.height = newH;
-        clampInsideCanvas();
-    }
-
-    @Override
-    public void resizeFromCorner(ResizeCorner corner, double newX, double newY) throws InvalidShapeException {
-        // The opposite corner (ox, oy) never moves; width/height follow
-        // the mouse and the center shifts to keep the fixed edges in place.
-        // The dragged corner itself is clamped inside the canvas.
-        newX = clampX(newX);
-        newY = clampY(newY);
-        double ox = oppositeX(corner);
-        double oy = oppositeY(corner);
-        this.width = Math.min(CANVAS_WIDTH, Math.max(MIN_SIZE, Math.abs(newX - ox)));
-        this.height = Math.min(CANVAS_HEIGHT, Math.max(MIN_SIZE, Math.abs(newY - oy)));
-        this.x = isEastSide(corner) ? ox + width / 2.0 : ox - width / 2.0;
-        this.y = isSouthSide(corner) ? oy + height / 2.0 : oy - height / 2.0;
         clampInsideCanvas();
     }
 

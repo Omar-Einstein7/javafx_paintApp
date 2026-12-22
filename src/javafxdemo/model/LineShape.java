@@ -2,13 +2,11 @@ package javafxdemo.model;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
-import javafxdemo.enums.ResizeCorner;
 import javafxdemo.enums.ShapeType;
 import javafxdemo.exceptions.InvalidShapeException;
 
 public class LineShape extends Shape {
 
-    // Offset from (x, y) to the end point (x + dx, y + dy)
     private double dx;
     private double dy;
 
@@ -33,34 +31,12 @@ public class LineShape extends Shape {
 
     @Override
     public boolean contains(double px, double py) {
-        // A line has no area, so "inside" means close to the segment
-        return distanceToSegment(px, py, x, y, x + dx, y + dy) <= HIT_TOLERANCE;
-    }
-
-    // A zero-width line's corner handles overlap each other, so grabbing
-    // near either ENDPOINT also counts as grabbing that end's corner.
-    // This makes a thin line resizable by pulling its ends directly.
-    @Override
-    public ResizeCorner getHandleAt(double px, double py) {
-        if (!selected) {
-            return null;
-        }
-        double distToStart = Math.hypot(px - x, py - y);
-        double distToEnd = Math.hypot(px - (x + dx), py - (y + dy));
-        if (Math.min(distToStart, distToEnd) <= 12.0) {
-            boolean grabbedStart = distToStart <= distToEnd;
-            double grabbedX = grabbedStart ? x : x + dx;
-            double grabbedY = grabbedStart ? y : y + dy;
-            double otherX = grabbedStart ? x + dx : x;
-            double otherY = grabbedStart ? y + dy : y;
-            boolean isTop = grabbedY <= otherY;
-            boolean isLeft = grabbedX <= otherX;
-            if (isTop) {
-                return isLeft ? ResizeCorner.TOP_LEFT : ResizeCorner.TOP_RIGHT;
-            }
-            return isLeft ? ResizeCorner.BOTTOM_LEFT : ResizeCorner.BOTTOM_RIGHT;
-        }
-        return super.getHandleAt(px, py);
+        double lenSq = dx * dx + dy * dy;
+        double t = ((px - x) * dx + (py - y) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        double nearestX = x + t * dx;
+        double nearestY = y + t * dy;
+        return Math.hypot(px - nearestX, py - nearestY) <= 10.0;
     }
 
     @Override
@@ -74,57 +50,8 @@ public class LineShape extends Shape {
         if (Math.abs(newDx) > CANVAS_WIDTH || Math.abs(newDy) > CANVAS_HEIGHT) {
             throw new InvalidShapeException("Line would be larger than the canvas.");
         }
-        // Grow/shrink around the line CENTER (midpoint of the endpoints),
-        // not from the start point, same anchor as the other shapes
-        double centerX = x + dx / 2.0;
-        double centerY = y + dy / 2.0;
-        this.x = centerX - newDx / 2.0;
-        this.y = centerY - newDy / 2.0;
         this.dx = newDx;
         this.dy = newDy;
-        clampInsideCanvas();
-    }
-
-    @Override
-    public void resizeFromCorner(ResizeCorner corner, double newX, double newY) throws InvalidShapeException {
-        // A line has two endpoints: the endpoint nearest the dragged
-        // corner follows the mouse, the other endpoint never moves.
-        // The dragged corner itself is clamped inside the canvas.
-        newX = clampX(newX);
-        newY = clampY(newY);
-        double cornerX = isEastSide(corner) ? getMaxX() : getMinX();
-        double cornerY = isSouthSide(corner) ? getMaxY() : getMinY();
-        double distToStart = Math.hypot(cornerX - x, cornerY - y);
-        double distToEnd = Math.hypot(cornerX - (x + dx), cornerY - (y + dy));
-        boolean dragStart = distToStart <= distToEnd;
-
-        double fixedX = dragStart ? x + dx : x;
-        double fixedY = dragStart ? y + dy : y;
-
-        // Keep at least MIN_SIZE length, in the direction of the mouse
-        double moveDx = newX - fixedX;
-        double moveDy = newY - fixedY;
-        double len = Math.hypot(moveDx, moveDy);
-        if (len == 0) {
-            moveDx = MIN_SIZE;
-            moveDy = 0;
-        } else if (len < MIN_SIZE) {
-            double scale = MIN_SIZE / len;
-            moveDx *= scale;
-            moveDy *= scale;
-        }
-        double draggedX = fixedX + moveDx;
-        double draggedY = fixedY + moveDy;
-
-        if (dragStart) {
-            this.x = draggedX;
-            this.y = draggedY;
-            this.dx = fixedX - draggedX;
-            this.dy = fixedY - draggedY;
-        } else {
-            this.dx = draggedX - x;
-            this.dy = draggedY - y;
-        }
         clampInsideCanvas();
     }
 

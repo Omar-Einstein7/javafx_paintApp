@@ -2,7 +2,6 @@ package javafxdemo.model;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
-import javafxdemo.enums.ResizeCorner;
 import javafxdemo.enums.ShapeType;
 import javafxdemo.exceptions.InvalidShapeException;
 
@@ -61,24 +60,6 @@ public class CircleShape extends Shape {
     }
 
     @Override
-    public void resizeFromCorner(ResizeCorner corner, double newX, double newY) throws InvalidShapeException {
-        // The opposite corner (ox, oy) never moves. A circle must stay
-        // round, so the radius comes from the larger dragged distance
-        // and the center shifts to keep the opposite edges in place.
-        // The dragged corner itself is clamped inside the canvas.
-        newX = clampX(newX);
-        newY = clampY(newY);
-        double ox = oppositeX(corner);
-        double oy = oppositeY(corner);
-        double r = Math.min(CANVAS_HEIGHT / 2.0,
-                Math.max(MIN_SIZE / 2.0, Math.max(Math.abs(newX - ox), Math.abs(newY - oy)) / 2.0));
-        this.radius = r;
-        this.x = isEastSide(corner) ? ox + r : ox - r;
-        this.y = isSouthSide(corner) ? oy + r : oy - r;
-        clampInsideCanvas();
-    }
-
-    @Override
     public void setBoundsFromDrag(double x1, double y1, double x2, double y2) throws InvalidShapeException {
         x1 = clampX(x1);
         y1 = clampY(y1);
@@ -88,12 +69,9 @@ public class CircleShape extends Shape {
         if (r <= 0) {
             throw new InvalidShapeException("Circle radius must be greater than 0.");
         }
-        // A long diagonal drag must not make a circle bigger than the
-        // canvas: cap the diameter at the canvas height (the smaller side)
-        r = Math.min(r, CANVAS_HEIGHT / 2.0);
         this.x = x1;
         this.y = y1;
-        this.radius = r;
+        this.radius = Math.min(r, CANVAS_HEIGHT / 2.0);
         clampInsideCanvas();
     }
 

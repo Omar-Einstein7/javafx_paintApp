@@ -2,7 +2,6 @@ package javafxdemo.model;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
-import javafxdemo.enums.ResizeCorner;
 import javafxdemo.enums.ShapeType;
 import javafxdemo.exceptions.InvalidShapeException;
 
@@ -57,22 +56,6 @@ public class EllipseShape extends Shape {
         }
         this.radiusX = newRx;
         this.radiusY = newRy;
-        clampInsideCanvas();
-    }
-
-    @Override
-    public void resizeFromCorner(ResizeCorner corner, double newX, double newY) throws InvalidShapeException {
-        // The opposite corner (ox, oy) never moves; each radius follows
-        // the mouse on its own axis, and the center shifts accordingly.
-        // The dragged corner itself is clamped inside the canvas.
-        newX = clampX(newX);
-        newY = clampY(newY);
-        double ox = oppositeX(corner);
-        double oy = oppositeY(corner);
-        this.radiusX = Math.min(CANVAS_WIDTH / 2.0, Math.max(MIN_SIZE / 2.0, Math.abs(newX - ox) / 2.0));
-        this.radiusY = Math.min(CANVAS_HEIGHT / 2.0, Math.max(MIN_SIZE / 2.0, Math.abs(newY - oy) / 2.0));
-        this.x = isEastSide(corner) ? ox + radiusX : ox - radiusX;
-        this.y = isSouthSide(corner) ? oy + radiusY : oy - radiusY;
         clampInsideCanvas();
     }
 

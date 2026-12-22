@@ -2,7 +2,6 @@ package javafxdemo.model;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
-import javafxdemo.enums.ResizeCorner;
 import javafxdemo.enums.ShapeType;
 import javafxdemo.exceptions.InvalidShapeException;
 
@@ -57,32 +56,8 @@ public class RectangleShape extends Shape {
         if (newW > CANVAS_WIDTH || newH > CANVAS_HEIGHT) {
             throw new InvalidShapeException("Rectangle would be larger than the canvas.");
         }
-        // Grow/shrink around the CENTER (same anchor as the other shapes
-        // and as drag-resizing), not from the top-left corner
-        double centerX = x + width / 2.0;
-        double centerY = y + height / 2.0;
         this.width = newW;
         this.height = newH;
-        this.x = centerX - newW / 2.0;
-        this.y = centerY - newH / 2.0;
-        clampInsideCanvas();
-    }
-
-    @Override
-    public void resizeFromCorner(ResizeCorner corner, double newX, double newY) throws InvalidShapeException {
-        // The opposite corner (ox, oy) never moves.
-        // Only the dragged corner's edges follow the mouse.
-        // The dragged corner itself is clamped inside the canvas.
-        newX = clampX(newX);
-        newY = clampY(newY);
-        double ox = oppositeX(corner);
-        double oy = oppositeY(corner);
-        double w = Math.min(CANVAS_WIDTH, Math.max(MIN_SIZE, Math.abs(newX - ox)));
-        double h = Math.min(CANVAS_HEIGHT, Math.max(MIN_SIZE, Math.abs(newY - oy)));
-        this.x = isEastSide(corner) ? ox : ox - w;
-        this.y = isSouthSide(corner) ? oy : oy - h;
-        this.width = w;
-        this.height = h;
         clampInsideCanvas();
     }
 
